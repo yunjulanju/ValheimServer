@@ -1,0 +1,99 @@
+namespace UserPacket;
+
+struct FColor3
+{	
+	r:uint8;
+	g:uint8;
+	b:uint8;
+}
+struct FVector2D
+{	
+	x:uint8;
+	y:uint8;
+}
+
+table C2S_Login
+{
+	user_ID:string;
+	user_PW:string;
+	hashKey:string;
+}
+table S2C_Login
+{
+	client_socketID:uint64;
+	message:string;
+}
+table C2S_SignUp
+{
+	user_ID:string;
+	user_PW:string;
+	user_Name:string;
+}
+table S2C_SignUp
+{
+	message:string;
+}
+table S2C_Spawn
+{
+	client_socket:uint64;
+	position:FVector2D;
+	color:FColor3;
+	shape:uint8;
+}
+table S2C_Destroy
+{
+	client_socket:uint64;
+}
+table C2S_Move
+{
+	client_socket:uint64;
+	direction:uint8;
+}
+table S2C_Move
+{
+	client_socket:uint64;
+	position:FVector2D;
+}
+
+table C2S_Chat
+{
+	client_socketID :uint16;
+	user_id:string;
+	message:string;
+}
+table S2C_Chat
+{
+	client_socketID :uint16;
+	user_id:string;
+	message:string;
+}
+table C2S_ChangeColor {
+	client_socket_id : uint16;
+}
+
+table S2C_ChangeColor {
+	client_socket_id : uint16;
+	color : FColor3;
+}
+
+union PacketType{
+	C2S_Login,
+	S2C_Login,
+	C2S_SignUp,
+	S2C_SignUp,
+	S2C_Spawn,
+	S2C_Destroy,
+	C2S_Move,
+	S2C_Move,
+	C2S_Chat,
+	S2C_Chat,
+	C2S_ChangeColor,
+	S2C_ChangeColor
+}
+
+table PacketData
+{
+	data:PacketType;
+}
+
+root_type PacketData;
