@@ -44,7 +44,6 @@ void DisconnectSocket(SOCKET DisconnectedSocket, fd_set* Sockets)
 		MySessionManager.Delete(*FindSession);
 	}
 
-	//모든 유저한테 접속 종료 패킷 보내줌
 	for (auto Receiver : MySessionManager.SessionList)
 	{
 		SendAll(Receiver.ClientSocket, SendBuilder);
@@ -89,13 +88,18 @@ void ProcessPacket(SOCKET ProcessSocket, const char* InBuffer)
 
 		SendBuilder.Finish(UserChatPacketData);
 
-		//모든 유저한테 채팅 패킷 보내줌
+		std::cout << "chat broadcast to " << MySessionManager.SessionList.size() << " session(s)" << endl;
+
 		for (auto Receiver : MySessionManager.SessionList)
 		{
 			int SentBytes = SendAll(Receiver.ClientSocket, SendBuilder);
 			if (SentBytes <= 0)
 			{
-				std::cout << "chat send fail." << endl;
+				std::cout << "chat send fail to socket " << Receiver.ClientSocket << endl;
+			}
+			else
+			{
+				std::cout << "chat sent OK to socket " << Receiver.ClientSocket << " (" << SentBytes << " bytes)" << endl;
 			}
 		}
 	}
@@ -122,7 +126,6 @@ int main()
 	ListenSockAddr.sin_addr.s_addr = INADDR_ANY;
 	ListenSockAddr.sin_port = htons(35000);
 
-	//already use port 이미 포트 사용중
 	::bind(ListenSocket, (SOCKADDR*)&ListenSockAddr, sizeof(ListenSockAddr));
 
 	listen(ListenSocket, SOMAXCONN);
@@ -142,17 +145,14 @@ int main()
 	{
 		CopyReadSockets = ReadSockets;
 
-		//0.5초씩 blocking
 		int ChangeCount = select(0, &CopyReadSockets, 0, 0, &TimeOut);
 
 		if (ChangeCount <= 0)
 		{
 			//Server Work
-			//0.5초한번 서버 작업을 하는거
 			continue;
 		}
 
-		//몬가 자료 있다.
 		for (int i = 0; i < (int)ReadSockets.fd_count; ++i)
 		{
 			if (FD_ISSET(ReadSockets.fd_array[i], &CopyReadSockets))
@@ -169,7 +169,6 @@ int main()
 
 					cout << "connect client " << inet_ntoa(ClientSockAddr.sin_addr) << endl;
 
-					//로그인이 없으므로 접속 시점에 바로 세션 생성
 					Session InSession;
 					InSession.ClientSocket = ClientSocket;
 					InSession.X = 0;
@@ -178,6 +177,8 @@ int main()
 					InSession.G = 0;
 					InSession.B = 0;
 					MySessionManager.Add(InSession);
+
+					std::cout << "session added. total sessions: " << MySessionManager.SessionList.size() << endl;
 
 					FD_SET(ClientSocket, &ReadSockets);
 				}

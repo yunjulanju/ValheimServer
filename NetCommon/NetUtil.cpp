@@ -9,9 +9,9 @@ int SendAll(SOCKET TargetSocket, const flatbuffers::FlatBufferBuilder& Builder)
 	int PacketSize = Builder.GetSize();
 	//PacketSize = htons(PacketSize);
 	int NetPacketSize = htons(PacketSize);
-	
+
 	//Header Send
-	if (SentBytes =SendAll(TargetSocket, (char*)&NetPacketSize, 2) <= 0)
+	if (SentBytes = SendAll(TargetSocket, (char*)&NetPacketSize, 2) <= 0)
 	{
 		std::cout << "login header Error" << std::endl;
 	}
@@ -55,14 +55,18 @@ int RecvAll(SOCKET TargetSocket, char* OutData)
 	int PacketSize = 0;
 	int RecvLength = 0;
 
+	std::cout << "RecvAll: waiting for 2-byte header on socket " << TargetSocket << std::endl;
 	RecvLength = ::recv(TargetSocket, (char*)&PacketSize, 2, MSG_WAITALL);
+	std::cout << "RecvAll: header recv returned " << RecvLength << " bytes" << std::endl;
 	if (RecvLength <= 0)
 	{
 		return RecvLength;
 	}
 
 	PacketSize = ntohs(PacketSize);
+	std::cout << "RecvAll: decoded PacketSize = " << PacketSize << ", waiting for body..." << std::endl;
 	RecvLength = ::recv(TargetSocket, OutData, PacketSize, MSG_WAITALL);
+	std::cout << "RecvAll: body recv returned " << RecvLength << " bytes" << std::endl;
 	if (RecvLength <= 0)
 	{
 		return RecvLength;
@@ -70,4 +74,3 @@ int RecvAll(SOCKET TargetSocket, char* OutData)
 
 	return RecvLength;
 }
-
